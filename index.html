@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>claude.fun - Token Creation Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --claude-primary: #CC785C;
+            --claude-dark: #1A1511;
+            --claude-darker: #0F0D0B;
+            --claude-cream: #F4EDE4;
+            --claude-accent: #E89B7E;
+            --claude-gold: #D4A574;
+            --text-primary: #F4EDE4;
+            --text-secondary: #B8A99A;
+            --text-muted: #7A6F63;
+            --border-subtle: #2D2520;
+            --surface-elevated: #221B17;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--claude-darker);
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Subtle texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23CC785C' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.4;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 3rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2.5rem 0;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--claude-primary) 0%, var(--claude-accent) 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--claude-darker);
+            font-size: 1.4rem;
+        }
+
+        .brand-text {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.75rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .brand-fun {
+            color: var(--claude-primary);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-right: 1.5rem;
+        }
+
+        .nav-tab {
+            padding: 0.65rem 1.25rem;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-tab:hover {
+            color: var(--text-primary);
+            background: var(--surface-elevated);
+        }
+
+        .nav-tab.active {
+            background: var(--surface-elevated);
+            border-color: var(--claude-primary);
+            color: var(--claude-primary);
+        }
+
+        .btn-secondary {
+            padding: 0.65rem 1.25rem;
+            background: transparent;
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-elevated);
+            border-color: var(--claude-primary);
+            color: var(--text-primary);
+        }
+
+        .wallet-button {
+            padding: 0.75rem 1.75rem;
+            background: var(--claude-primary);
+            border: none;
+            color: var(--claude-darker);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wallet-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 0%, rgba(255, 255, 255, 0.1) 100%);
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+
+        .wallet-button:hover::before {
+            opacity: 1;
+        }
+
+        .wallet-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(204, 120, 92, 0.3);
+        }
+
+        .wallet-button.connected {
+            background: var(--surface-elevated);
+            border: 1px solid var(--claude-primary);
+            color: var(--claude-primary);
+            font-family: 'DM Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        /* Main Layout */
+        main {
+            padding: 4rem 0 6rem;
+        }
+
+        .hero-section {
+            margin-bottom: 4rem;
+        }
+
+        .hero-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 3.5rem;
+            font-weight: 600;
+            line-height: 1.15;
+            margin-bottom: 1rem;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        .creation-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 3rem;
+            align-items: start;
+        }
+
+        /* Form Panel */
+        .form-panel {
+            background: var(--claude-dark);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            padding: 3rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-panel:hover {
+            border-color: rgba(204, 120, 92, 0.3);
+        }
+
+        .section-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .form-row {
+            margin-bottom: 2rem;
+        }
+
+        .form-row.dual {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .label-hint {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            background: var(--claude-darker);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 0.875rem 1rem;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        input[type="text"]::placeholder,
+        input[type="number"]::placeholder,
+        textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--claude-primary);
+            background: var(--claude-dark);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            line-height: 1.6;
+        }
+
+        /* Image Upload */
+        .upload-area {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/9;
+            border: 2px dashed var(--border-subtle);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--claude-darker);
+            overflow: hidden;
+        }
+
+        .upload-area:hover {
+            border-color: var(--claude-primary);
+            background: rgba(204, 120, 92, 0.03);
+        }
+
+        .upload-area input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        .upload-content {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .upload-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 1rem;
+            background: var(--surface-elevated);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .upload-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .upload-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .upload-area.has-image .upload-content {
+            display: none;
+        }
+
+        .uploaded-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .upload-area.has-image {
+            border-style: solid;
+            border-color: var(--claude-primary);
+        }
+
+        .upload-area.has-image .uploaded-image {
+            display: block;
+        }
+
+        /* Fee Configuration */
+        .fee-config {
+            background: var(--surface-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 0.75rem;
+        }
+
+        .fee-slider-container {
+            margin-top: 1rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: var(--border-subtle);
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--claude-primary);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 0 8px rgba(204, 120, 92, 0.1);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: var(--claude-primary);
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .fee-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .fee-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .fee-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'Crimson Pro', serif;
+            color: var(--claude-primary);
+        }
+
+        .fee-description {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-top: 0.5rem;
+        }
+
+        /* Submit Button */
+        .submit-section {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .btn-create {
+            width: 100%;
+            padding: 1.1rem;
+            background: var(--claude-primary);
+            border: none;
+            color: var(--claude-darker);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-create:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-create:not(:disabled):hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(204, 120, 92, 0.35);
+        }
+
+        .btn-create:not(:disabled):active {
+            transform: translateY(0);
+        }
+
+        /* Preview Panel */
+        .preview-panel {
+            position: sticky;
+            top: 2rem;
+        }
+
+        .preview-card {
+            background: var(--claude-dark);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            padding: 2.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .preview-header {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .preview-image-container {
+            width: 80px;
+            height: 80px;
+            border-radius: 16px;
+            background: var(--surface-elevated);
+            border: 2px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .preview-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-placeholder-icon {
+            font-size: 2rem;
+            opacity: 0.3;
+        }
+
+        .preview-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .preview-name {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+            line-height: 1.2;
+        }
+
+        .preview-symbol {
+            font-size: 1rem;
+            color: var(--claude-primary);
+            font-weight: 600;
+            font-family: 'DM Mono', monospace;
+        }
+
+        .preview-description {
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 2rem;
+            min-height: 3.4em;
+        }
+
+        .preview-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .metric-card {
+            background: var(--surface-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .metric-value {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .metric-value.highlighted {
+            color: var(--claude-primary);
+        }
+
+        /* Loading State */
+        .loading-overlay {
+            display: none;
+            text-align: center;
+            padding: 1.5rem 0;
+        }
+
+        .loading-overlay.active {
+            display: block;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 1rem;
+            border: 3px solid var(--border-subtle);
+            border-top-color: var(--claude-primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 8, 6, 0.95);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--claude-dark);
+            border: 1px solid var(--claude-primary);
+            border-radius: 24px;
+            padding: 3rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
+        }
+
+        .modal-icon {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(135deg, var(--claude-primary), var(--claude-accent));
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .modal-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .modal-description {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .modal-address {
+            background: var(--surface-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 1rem;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--claude-primary);
+            margin-bottom: 2rem;
+            word-break: break-all;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-modal {
+            flex: 1;
+            padding: 0.9rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        .btn-modal.primary {
+            background: var(--claude-primary);
+            color: var(--claude-darker);
+        }
+
+        .btn-modal.primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(204, 120, 92, 0.3);
+        }
+
+        .btn-modal.secondary {
+            background: var(--surface-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .btn-modal.secondary:hover {
+            background: var(--claude-dark);
+            border-color: var(--claude-primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .creation-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .preview-panel {
+                position: static;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1.5rem;
+            }
+
+            .form-panel {
+                padding: 2rem;
+            }
+
+            .form-row.dual {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-actions {
+                gap: 0.75rem;
+            }
+
+            .btn-secondary {
+                display: none;
+            }
+        }
+
+        /* Page Sections */
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        /* Home Page Styles */
+        .tokens-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 6rem 2rem;
+            background: var(--claude-dark);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            margin-top: 3rem;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.3;
+        }
+
+        .empty-state-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state-text {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            max-width: 400px;
+            margin: 0 auto 2rem;
+            line-height: 1.6;
+        }
+
+        .empty-state-action {
+            padding: 0.9rem 2rem;
+            background: var(--claude-primary);
+            color: var(--claude-darker);
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .empty-state-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(204, 120, 92, 0.3);
+        }
+
+        /* Chat Page Styles */
+        .chat-container {
+            background: var(--claude-dark);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            margin-top: 2rem;
+            overflow: hidden;
+            height: calc(100vh - 300px);
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .chat-message {
+            display: flex;
+            gap: 1rem;
+            animation: messageSlideIn 0.3s ease;
+        }
+
+        @keyframes messageSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 1.2rem;
+        }
+
+        .message-avatar.claude {
+            background: linear-gradient(135deg, var(--claude-primary), var(--claude-accent));
+        }
+
+        .message-avatar.user {
+            background: var(--surface-elevated);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .message-content {
+            flex: 1;
+            max-width: 85%;
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .message-author {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .message-author.claude {
+            color: var(--claude-primary);
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .message-text {
+            color: var(--text-primary);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .chat-input-area {
+            border-top: 1px solid var(--border-subtle);
+            padding: 1.5rem 2rem;
+            background: var(--surface-elevated);
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: var(--claude-darker);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 0.875rem 1rem;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: none;
+            min-height: 44px;
+            max-height: 120px;
+            transition: all 0.2s ease;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--claude-primary);
+            background: var(--claude-dark);
+        }
+
+        .chat-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .chat-send-btn {
+            padding: 0.875rem 1.5rem;
+            background: var(--claude-primary);
+            border: none;
+            color: var(--claude-darker);
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .chat-send-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(204, 120, 92, 0.3);
+        }
+
+        .chat-send-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .typing-indicator {
+            display: none;
+            gap: 0.4rem;
+            padding: 0.5rem 0;
+        }
+
+        .typing-indicator.active {
+            display: flex;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--text-muted);
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typingBounce {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-8px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <div class="brand">
+                <div class="brand-icon">C</div>
+                <div class="brand-text">claude<span class="brand-fun">.fun</span></div>
+            </div>
+            <div class="nav-actions">
+                <div class="nav-tabs">
+                    <button class="nav-tab active" data-page="home">Home</button>
+                    <button class="nav-tab" data-page="create">Create Token</button>
+                    <button class="nav-tab" data-page="chat">Chat with Claude</button>
+                </div>
+                <button class="wallet-button" id="walletBtn">Connect Wallet</button>
+            </div>
+        </nav>
+
+        <main>
+            <!-- Home Page -->
+            <section class="page-section active" id="homePage">
+                <div class="hero-section">
+                    <h1 class="hero-title">Discover launched tokens</h1>
+                    <p class="hero-subtitle">Browse and trade tokens created on claude.fun with automated liquidity and fair launch mechanics.</p>
+                </div>
+
+                <div class="empty-state">
+                    <div class="empty-state-icon">🚀</div>
+                    <h2 class="empty-state-title">No tokens launched yet</h2>
+                    <p class="empty-state-text">Be the first to create and launch a token on claude.fun. Start building the future of decentralized finance.</p>
+                    <button class="empty-state-action" onclick="switchPage('create')">Create First Token</button>
+                </div>
+            </section>
+
+            <!-- Create Token Page -->
+            <section class="page-section" id="createPage">
+                <div class="hero-section">
+                    <h1 class="hero-title">Create and launch your token</h1>
+                    <p class="hero-subtitle">Build custom tokens with configurable parameters, automated liquidity pools, and built-in creator economics.</p>
+                </div>
+
+                <div class="creation-grid">
+                    <div class="form-panel">
+                        <form id="tokenForm">
+                            <div class="section-label">Token Details</div>
+
+                            <div class="form-row dual">
+                                <div class="input-group">
+                                    <label class="input-label">Token Name</label>
+                                    <input type="text" id="tokenName" placeholder="Claude Token" required>
+                                </div>
+                                <div class="input-group">
+                                    <label class="input-label">Symbol</label>
+                                    <input type="text" id="tokenSymbol" placeholder="CLAUD" maxlength="10" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="input-group">
+                                    <label class="input-label">Description</label>
+                                    <textarea id="tokenDescription" placeholder="Provide a detailed description of your token's purpose and utility..." required></textarea>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="input-group">
+                                    <label class="input-label">Token Image <span class="label-hint">(Recommended: 512x512px)</span></label>
+                                    <div class="upload-area" id="uploadArea">
+                                        <input type="file" id="tokenImage" accept="image/*">
+                                        <div class="upload-content">
+                                            <div class="upload-icon">📎</div>
+                                            <div class="upload-title">Upload image</div>
+                                            <div class="upload-subtitle">PNG, JPG, or GIF up to 10MB</div>
+                                        </div>
+                                        <img class="uploaded-image" id="uploadedImage" alt="Token">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="input-group">
+                                    <label class="input-label">Initial Supply</label>
+                                    <input type="number" id="tokenSupply" placeholder="1000000" min="1" step="1" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="input-group">
+                                    <label class="input-label">Creator Fee Configuration</label>
+                                    <div class="fee-config">
+                                        <div class="fee-display">
+                                            <span class="fee-label">Trading fee allocation</span>
+                                            <span class="fee-value" id="feeDisplay">2.0%</span>
+                                        </div>
+                                        <div class="fee-slider-container">
+                                            <input type="range" id="creatorFee" min="0" max="10" step="0.1" value="2">
+                                        </div>
+                                        <p class="fee-description">Percentage of each transaction that goes to the creator wallet. Higher fees may discourage trading.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="submit-section">
+                                <button type="submit" class="btn-create" id="createBtn" disabled>
+                                    Connect wallet to continue
+                                </button>
+                                <div class="loading-overlay" id="loadingOverlay">
+                                    <div class="loading-spinner"></div>
+                                    <div class="loading-text">Deploying your token to the blockchain...</div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="preview-panel">
+                        <div class="section-label">Live Preview</div>
+                        <div class="preview-card">
+                            <div class="preview-header">
+                                <div class="preview-image-container">
+                                    <span class="preview-placeholder-icon" id="previewPlaceholder">🪙</span>
+                                    <img id="previewImage" alt="Token preview" style="display: none;">
+                                </div>
+                                <div class="preview-info">
+                                    <div class="preview-name" id="previewName">Token Name</div>
+                                    <div class="preview-symbol" id="previewSymbol">$SYMBOL</div>
+                                </div>
+                            </div>
+
+                            <p class="preview-description" id="previewDescription">
+                                Your token description will appear here. This is what potential holders will see when discovering your token.
+                            </p>
+
+                            <div class="preview-metrics">
+                                <div class="metric-card">
+                                    <div class="metric-label">Supply</div>
+                                    <div class="metric-value" id="previewSupply">0</div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-label">Creator Fee</div>
+                                    <div class="metric-value highlighted" id="previewFee">0%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chat with Claude Page -->
+            <section class="page-section" id="chatPage">
+                <div class="hero-section">
+                    <h1 class="hero-title">Chat with Claude AI</h1>
+                    <p class="hero-subtitle">Get help with token creation, trading strategies, or any questions about the platform.</p>
+                </div>
+
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="chat-message">
+                            <div class="message-avatar claude">C</div>
+                            <div class="message-content">
+                                <div class="message-header">
+                                    <span class="message-author claude">Claude</span>
+                                    <span class="message-time">Just now</span>
+                                </div>
+                                <div class="message-text">
+                                    Hello! I'm Claude, an AI assistant. Ask me anything about creating tokens, understanding blockchain technology, or any other questions you might have. How can I help you today?
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chat-input-area">
+                        <div class="chat-input-wrapper">
+                            <textarea 
+                                class="chat-input" 
+                                id="chatInput" 
+                                placeholder="Ask me anything..."
+                                rows="1"></textarea>
+                            <button class="chat-send-btn" id="chatSendBtn">Send</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal-overlay" id="successModal">
+        <div class="modal-content">
+            <div class="modal-icon">✓</div>
+            <h2 class="modal-title">Token Deployed Successfully</h2>
+            <p class="modal-description">Your token has been deployed to the blockchain and is now live for trading.</p>
+            <div class="modal-address" id="tokenAddress">0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb</div>
+            <div class="modal-actions">
+                <button class="btn-modal secondary" id="closeModal">Create Another</button>
+                <button class="btn-modal primary" id="viewToken">View Token</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let walletConnected = false;
+        let tokenImageData = null;
+
+        // Elements
+        const walletBtn = document.getElementById('walletBtn');
+        const createBtn = document.getElementById('createBtn');
+        const tokenForm = document.getElementById('tokenForm');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const successModal = document.getElementById('successModal');
+
+        // Page Navigation
+        function switchPage(pageName) {
+            // Remove active class from all tabs and pages
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.page-section').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // Add active class to selected tab and page
+            document.querySelector(`[data-page="${pageName}"]`).classList.add('active');
+            document.getElementById(`${pageName}Page`).classList.add('active');
+        }
+
+        // Tab navigation
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const page = tab.getAttribute('data-page');
+                switchPage(page);
+            });
+        });
+
+        // Wallet Connection (disabled - does nothing)
+        walletBtn.addEventListener('click', async () => {
+            // Wallet connection disabled - no action taken
+        });
+
+        // Chat Functionality
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const chatSendBtn = document.getElementById('chatSendBtn');
+
+        const responses = [
+            "That's an interesting question! Token creation involves smart contracts that define the rules and properties of your digital asset. Would you like to know more about any specific aspect?",
+            "Great question! The creator fee is a percentage of each transaction that goes to you as the token creator. It's a way to earn passive income from trading activity.",
+            "I'd be happy to help with that! When launching a token, it's important to consider factors like tokenomics, community building, and liquidity provision.",
+            "Absolutely! Blockchain technology provides transparency and security for token transactions. Each token transfer is recorded on the distributed ledger.",
+            "Good thinking! Initial supply determines how many tokens exist at launch. You can't change this later, so choose carefully based on your project's needs.",
+            "That's a smart approach! Marketing your token involves building a community, creating engaging content, and establishing trust with potential holders.",
+            "Excellent question! Smart contracts are self-executing programs that run on the blockchain. They automatically enforce the rules of your token.",
+            "I can help explain that! Liquidity pools allow users to trade your token by providing reserves of both your token and another asset like ETH.",
+            "Interesting point! Token security is crucial. Always audit your smart contracts and be transparent with your community about risks.",
+            "Great observation! The crypto market is highly volatile. It's important to do thorough research before investing in any token."
+        ];
+
+        function addMessage(text, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-message';
+            
+            const currentTime = new Date().toLocaleTimeString('en-US', { 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: true 
+            });
+
+            messageDiv.innerHTML = `
+                <div class="message-avatar ${isUser ? 'user' : 'claude'}">
+                    ${isUser ? '👤' : 'C'}
+                </div>
+                <div class="message-content">
+                    <div class="message-header">
+                        <span class="message-author ${isUser ? '' : 'claude'}">
+                            ${isUser ? 'You' : 'Claude'}
+                        </span>
+                        <span class="message-time">${currentTime}</span>
+                    </div>
+                    <div class="message-text">${text}</div>
+                </div>
+            `;
+
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'chat-message';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="message-avatar claude">C</div>
+                <div class="message-content">
+                    <div class="typing-indicator active">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        async function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, true);
+            chatInput.value = '';
+            chatInput.style.height = 'auto';
+            
+            // Disable send button
+            chatSendBtn.disabled = true;
+
+            // Show typing indicator
+            showTypingIndicator();
+
+            // Simulate Claude thinking
+            await new Promise(resolve => setTimeout(resolve, 1000 + Math.random() * 1500));
+
+            // Remove typing indicator
+            removeTypingIndicator();
+
+            // Add Claude response
+            const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+            addMessage(randomResponse, false);
+
+            // Re-enable send button
+            chatSendBtn.disabled = false;
+            chatInput.focus();
+        }
+
+        chatSendBtn.addEventListener('click', sendMessage);
+
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Auto-resize textarea
+        chatInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+
+        // Image Upload
+        const uploadArea = document.getElementById('uploadArea');
+        const tokenImage = document.getElementById('tokenImage');
+        const uploadedImage = document.getElementById('uploadedImage');
+        const previewImage = document.getElementById('previewImage');
+        const previewPlaceholder = document.getElementById('previewPlaceholder');
+
+        tokenImage.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    tokenImageData = e.target.result;
+                    uploadedImage.src = tokenImageData;
+                    previewImage.src = tokenImageData;
+                    uploadArea.classList.add('has-image');
+                    previewImage.style.display = 'block';
+                    previewPlaceholder.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Live Preview Updates
+        document.getElementById('tokenName').addEventListener('input', (e) => {
+            const value = e.target.value.trim();
+            document.getElementById('previewName').textContent = value || 'Token Name';
+        });
+
+        document.getElementById('tokenSymbol').addEventListener('input', (e) => {
+            const value = e.target.value.trim().toUpperCase();
+            document.getElementById('previewSymbol').textContent = value ? `$${value}` : '$SYMBOL';
+        });
+
+        document.getElementById('tokenDescription').addEventListener('input', (e) => {
+            const value = e.target.value.trim();
+            document.getElementById('previewDescription').textContent = value || 
+                'Your token description will appear here. This is what potential holders will see when discovering your token.';
+        });
+
+        document.getElementById('tokenSupply').addEventListener('input', (e) => {
+            const value = parseInt(e.target.value) || 0;
+            document.getElementById('previewSupply').textContent = value.toLocaleString();
+        });
+
+        document.getElementById('creatorFee').addEventListener('input', (e) => {
+            const value = parseFloat(e.target.value) || 0;
+            document.getElementById('feeDisplay').textContent = value.toFixed(1) + '%';
+            document.getElementById('previewFee').textContent = value.toFixed(1) + '%';
+        });
+
+        // Form Submission
+        tokenForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!walletConnected) {
+                alert('Please connect your wallet first');
+                return;
+            }
+
+            createBtn.style.display = 'none';
+            loadingOverlay.classList.add('active');
+
+            // Simulate blockchain transaction
+            await new Promise(resolve => setTimeout(resolve, 2800));
+
+            loadingOverlay.classList.remove('active');
+            createBtn.style.display = 'block';
+
+            // Generate contract address
+            const randomAddress = '0x' + Array.from({length: 40}, () => 
+                Math.floor(Math.random() * 16).toString(16)).join('');
+            document.getElementById('tokenAddress').textContent = randomAddress;
+
+            successModal.classList.add('active');
+        });
+
+        // Modal Actions
+        document.getElementById('closeModal').addEventListener('click', () => {
+            successModal.classList.remove('active');
+            resetForm();
+        });
+
+        document.getElementById('viewToken').addEventListener('click', () => {
+            successModal.classList.remove('active');
+            resetForm();
+            alert('In production, this would navigate to your token page');
+        });
+
+        function resetForm() {
+            tokenForm.reset();
+            uploadArea.classList.remove('has-image');
+            previewImage.style.display = 'none';
+            previewPlaceholder.style.display = 'block';
+            tokenImageData = null;
+            
+            document.getElementById('previewName').textContent = 'Token Name';
+            document.getElementById('previewSymbol').textContent = '$SYMBOL';
+            document.getElementById('previewDescription').textContent = 
+                'Your token description will appear here. This is what potential holders will see when discovering your token.';
+            document.getElementById('previewSupply').textContent = '0';
+            document.getElementById('previewFee').textContent = '0%';
+            document.getElementById('feeDisplay').textContent = '2.0%';
+        }
+    </script>
+</body>
+</html>
